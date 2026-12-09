@@ -1,6 +1,11 @@
 # Image de l'agent SysOps IA
 FROM python:3.13-slim
 
+# Fuseau horaire de Paris (horodatage des rapports)
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata \
+    && rm -rf /var/lib/apt/lists/*
+ENV TZ=Europe/Paris
+
 WORKDIR /app
 
 # Dépendances d'abord : Docker garde cette couche en cache tant que requirements.txt ne change pas
