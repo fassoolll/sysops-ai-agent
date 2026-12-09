@@ -25,6 +25,8 @@ Alertes IDS (JSON Lines)
 4. Rapport       agent/rapport.py     rapport Markdown dans reports/
 ```
 
+![Analyse d'un brute force par l'agent, lancé avec docker compose up](docs/demo-terminal.png)
+
 Pour chaque incident, Claude donne le type d'attaque, une gravité justifiée, un résumé, jusqu'à 3 actions (commande Linux + risque) et la façon de vérifier la remédiation.
 
 **Exemple de rapport réel :** [docs/exemple-rapport.md](docs/exemple-rapport.md) (brute force sur un capteur IoT).
