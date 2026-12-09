@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Lancer les tests
+        run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t sysops-ai-agent .
+
+      - name: Lancer l'agent en mode hors ligne dans le conteneur
+        run: >
+          docker run --rm sysops-ai-agent
+          sh -c "python demo/generer_alertes.py && python -m agent.main --hors-ligne"

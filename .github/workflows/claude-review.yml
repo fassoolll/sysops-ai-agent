@@ -1,0 +1,44 @@
+name: Revue de code par Claude
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Revue de la PR par Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          use_sticky_comment: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Tu es relecteur de code pour un agent de sécurité en Python, conteneurisé avec Docker.
+            Fais une revue de cette pull request, en français, sur ces 3 axes :
+
+            1. Bugs : erreurs de logique, cas non gérés (fichier vide, JSON invalide, réponse de l'API inattendue).
+            2. Sécurité : secrets dans le code ou l'image Docker, commandes dangereuses, droits trop larges.
+            3. Lisibilité : noms clairs, fonctions trop longues, code dupliqué.
+
+            Règles :
+            - Commente directement sur les lignes concernées quand c'est précis.
+            - Termine par un résumé : points bloquants, puis suggestions.
+            - Si tout est correct, dis-le simplement, sans inventer de problème.
+
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
