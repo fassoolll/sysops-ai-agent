@@ -24,4 +24,20 @@ def afficher(incident, analyse):
 
 
 def main():
-    load_dotenv()  # charge ANTHROPIC_API_KEY depuis le
+    load_dotenv()  # charge ANTHROPIC_API_KEY depuis le fichier .env
+    parser = argparse.ArgumentParser(description="Agent SysOps IA")
+    parser.add_argument("--fichier", default="demo/alertes.jsonl", help="fichier d'alertes JSONL")
+    parser.add_argument("--hors-ligne", action="store_true", help="analyse sans appeler Claude")
+    args = parser.parse_args()
+
+    alertes = lire_alertes(args.fichier)
+    incidents = regrouper(alertes)
+    print(f"{len(alertes)} alertes -> {len(incidents)} incident(s)")
+
+    for incident in incidents:
+        analyse = analyser_hors_ligne(incident) if args.hors_ligne else analyser(incident)
+        afficher(incident, analyse)
+
+
+if __name__ == "__main__":
+    main()
