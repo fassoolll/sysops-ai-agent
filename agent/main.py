@@ -1,4 +1,4 @@
-"""Agent SysOps : lit les alertes de l'IDS, les regroupe en incidents et les fait analyser par Claude."""
+"""Agent SysOps : lit les alertes de l'IDS, les regroupe en incidents, les fait analyser par Claude et écrit un rapport."""
 
 import argparse
 
@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 from agent.analyste import analyser, analyser_hors_ligne
 from agent.incidents import regrouper
+from agent.rapport import ecrire_rapport
 from agent.sources import lire_alertes
 
 
@@ -28,6 +29,7 @@ def main():
     parser = argparse.ArgumentParser(description="Agent SysOps IA")
     parser.add_argument("--fichier", default="demo/alertes.jsonl", help="fichier d'alertes JSONL")
     parser.add_argument("--hors-ligne", action="store_true", help="analyse sans appeler Claude")
+    parser.add_argument("--rapports", default="reports", help="dossier des rapports Markdown")
     args = parser.parse_args()
 
     alertes = lire_alertes(args.fichier)
@@ -37,6 +39,8 @@ def main():
     for incident in incidents:
         analyse = analyser_hors_ligne(incident) if args.hors_ligne else analyser(incident)
         afficher(incident, analyse)
+        chemin = ecrire_rapport(incident, analyse, args.rapports)
+        print(f"Rapport : {chemin}")
 
 
 if __name__ == "__main__":

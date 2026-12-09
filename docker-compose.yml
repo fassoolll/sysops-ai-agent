@@ -1,0 +1,9 @@
+services:
+  agent:
+    build: .
+    container_name: sysops-ai-agent
+    # La clé API est lue dans .env au lancement : elle n'est jamais copiée dans l'image
+    env_file: .env
+    volumes:
+      # Les rapports écrits dans le conteneur apparaissent dans reports/ sur ton PC
+      - ./reports:/app/reports
